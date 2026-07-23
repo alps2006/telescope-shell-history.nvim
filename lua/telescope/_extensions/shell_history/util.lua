@@ -18,11 +18,41 @@ local function history_file_for_shell()
   return nil
 end
 
+-- zsh "metafies" any byte >= 0x80 (and a few control bytes) in its history
+-- file: the byte is replaced with the two-byte sequence 0x83, byte XOR 0x20.
+-- This protects embedded newlines/backslashes, but it also means UTF-8
+-- encoded text (e.g. Chinese) is stored escaped and must be reversed here,
+-- otherwise it shows up as garbled characters.
+local function unmetafy(str)
+  if not str:find("\131", 1, true) then
+    return str
+  end
+  local out = {}
+  local i, len = 1, #str
+  while i <= len do
+    local byte = str:byte(i)
+    if byte == 0x83 and i < len then
+      local nxt = str:byte(i + 1)
+      local decoded = (nxt % 64 >= 32) and (nxt - 32) or (nxt + 32)
+      out[#out + 1] = string.char(decoded)
+      i = i + 2
+    else
+      out[#out + 1] = string.char(byte)
+      i = i + 1
+    end
+  end
+  return table.concat(out)
+end
+
 local function clean_line(line)
   local shell = vim.env.SHELL or ""
 
   if not line or line == "" then
     return ""
+  end
+
+  if shell:match("zsh") then
+    line = unmetafy(line)
   end
 
   -- trim whitespace
