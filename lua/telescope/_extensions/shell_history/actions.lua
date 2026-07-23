@@ -15,4 +15,10 @@ M.prefill_cmd = function(cmd, executor)
     vim.api.nvim_feedkeys(keys, 'n', false)
 end
 
+-- Copy cmd to the unnamed and system clipboard registers.
+M.copy_cmd = function(cmd, _)
+    vim.fn.setreg('"', cmd)
+    vim.fn.setreg('+', cmd)
+end
+
 return M

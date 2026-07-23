@@ -15,6 +15,7 @@ local config = {
   mappings = {
     ['<Enter>'] = _actions.execute_cmd,
     ['<C-e>'] = _actions.prefill_cmd,
+    ['<C-y>'] = _actions.copy_cmd,
   }
 }
 
