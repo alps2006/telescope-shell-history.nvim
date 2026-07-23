@@ -65,6 +65,7 @@ Using lazy
 |---|---|
 |`<Enter>` | Execute shell command|
 |`<C-e>` | Prefill command-line|
+|`<C-y>` | Copy command to the unnamed and system clipboard|
 
 # Custom mappings
 ```lua
